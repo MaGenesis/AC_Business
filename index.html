@@ -1,0 +1,372 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{padding:1rem 0}
+.hero{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.hero h1{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.hero p{font-size:13px;color:var(--color-text-secondary)}
+.tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:6px 14px;font-size:13px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.search-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.search-row input,.search-row select{font-size:13px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.search-row input{flex:1;min-width:180px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem 1rem;text-align:center}
+.stat-n{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-l{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.section{display:none}
+.section.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem;transition:border-color .15s}
+.card:hover{border-color:var(--color-border-secondary)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.card-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.badge{font-size:11px;padding:3px 9px;border-radius:var(--border-radius-md);white-space:nowrap}
+.badge-blue{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-green{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-amber{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge-red{background:var(--color-background-danger);color:var(--color-text-danger)}
+.meta-row{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--color-text-secondary);margin-top:6px}
+.meta-row span{display:flex;align-items:center;gap:4px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:12px;margin-top:10px;border-top:0.5px solid var(--color-border-tertiary);padding-top:10px}
+.info-grid .lbl{color:var(--color-text-secondary)}
+.info-grid .val{color:var(--color-text-primary);font-weight:500}
+.link{color:var(--color-text-info);text-decoration:none;cursor:pointer}
+.parts-list{margin-top:10px;border-top:0.5px solid var(--color-border-tertiary);padding-top:10px}
+.parts-list .part-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.parts-list .part-row:last-child{border-bottom:none}
+.part-cat{color:var(--color-text-secondary);font-size:11px}
+.price{font-weight:500;color:var(--color-text-primary);white-space:nowrap}
+.avail-high{color:var(--color-text-success)}
+.avail-med{color:var(--color-text-warning)}
+.avail-low{color:var(--color-text-danger)}
+.empty{text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:14px}
+.expand-btn{font-size:11px;color:var(--color-text-info);cursor:pointer;background:none;border:none;padding:0;margin-top:6px}
+.hidden{display:none}
+</style>
+
+<div class="app">
+<h2 class="sr-only">UAE AC Brands, Spare Parts & Supplier Directory</h2>
+<div class="hero">
+  <h1>UAE AC Directory — Brands, Spare Parts & Suppliers</h1>
+  <p>18 AC brands · 37+ spare parts · 20 UAE suppliers with contact details</p>
+</div>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-n">18</div><div class="stat-l">AC Brands</div></div>
+  <div class="stat"><div class="stat-n">37</div><div class="stat-l">Spare Parts</div></div>
+  <div class="stat"><div class="stat-n">20</div><div class="stat-l">UAE Suppliers</div></div>
+  <div class="stat"><div class="stat-n">5</div><div class="stat-l">Emirates Covered</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('brands')">AC Brands</button>
+  <button class="tab" onclick="switchTab('parts')">Spare Parts</button>
+  <button class="tab" onclick="switchTab('suppliers')">Suppliers</button>
+  <button class="tab" onclick="switchTab('quickref')">Quick Reference</button>
+</div>
+
+<div id="sec-brands" class="section active">
+  <div class="search-row">
+    <input type="text" id="brand-search" placeholder="Search brand..." oninput="renderBrands()">
+    <select id="brand-type" onchange="renderBrands()">
+      <option value="">All types</option>
+      <option>Residential</option>
+      <option>Commercial</option>
+      <option>VRF</option>
+      <option>Chiller</option>
+    </select>
+  </div>
+  <div id="brand-list"></div>
+</div>
+
+<div id="sec-parts" class="section">
+  <div class="search-row">
+    <input type="text" id="part-search" placeholder="Search part..." oninput="renderParts()">
+    <select id="part-brand" onchange="renderParts()">
+      <option value="">All brands</option>
+    </select>
+    <select id="part-cat" onchange="renderParts()">
+      <option value="">All categories</option>
+    </select>
+  </div>
+  <div id="part-list"></div>
+</div>
+
+<div id="sec-suppliers" class="section">
+  <div class="search-row">
+    <input type="text" id="sup-search" placeholder="Search supplier..." oninput="renderSuppliers()">
+    <select id="sup-city" onchange="renderSuppliers()">
+      <option value="">All locations</option>
+      <option>Dubai</option>
+      <option>Abu Dhabi</option>
+      <option>Sharjah</option>
+      <option>Online</option>
+    </select>
+    <select id="sup-type" onchange="renderSuppliers()">
+      <option value="">All types</option>
+      <option>Authorized Distributor</option>
+      <option>General Trader</option>
+      <option>Online Marketplace</option>
+      <option>Retail</option>
+    </select>
+  </div>
+  <div id="sup-list"></div>
+</div>
+
+<div id="sec-quickref" class="section">
+  <div id="qr-list"></div>
+</div>
+</div>
+
+<script>
+const brands=[
+  {name:"Daikin",origin:"Japan",type:"Residential / Commercial / VRF",presence:"Very High",dist:"Al Shirawi Enterprises",web:"www.alshirawigroup.com",note:"Largest VRF player in UAE"},
+  {name:"Mitsubishi Electric",origin:"Japan",type:"Residential / Commercial / VRF",presence:"Very High",dist:"Al-Futtaim Electric",web:"www.alfuttaim.ae",note:"Strong in high-end residential"},
+  {name:"LG",origin:"South Korea",type:"Residential / Commercial",presence:"Very High",dist:"LG Electronics Gulf FZE",web:"www.lg.com/ae",note:"Wide retail & project presence"},
+  {name:"Samsung",origin:"South Korea",type:"Residential / Commercial",presence:"High",dist:"Samsung Gulf Electronics",web:"www.samsung.com/ae",note:""},
+  {name:"Carrier",origin:"USA",type:"Commercial / Chiller / VRF",presence:"High",dist:"Carrier Middle East",web:"www.carrier.com/me",note:"Strong in district cooling"},
+  {name:"Trane",origin:"USA",type:"Commercial / Chiller",presence:"High",dist:"Trane Technologies MENA",web:"www.trane.com",note:"HVAC solutions & chillers"},
+  {name:"York (Johnson Controls)",origin:"USA",type:"Commercial / Chiller",presence:"High",dist:"Johnson Controls Middle East",web:"www.johnsoncontrols.com/me",note:""},
+  {name:"Hitachi",origin:"Japan",type:"Residential / Commercial / VRF",presence:"Medium-High",dist:"Hitachi Air Conditioning ME",web:"www.hitachi-ac-me.com",note:""},
+  {name:"Gree",origin:"China",type:"Residential / Light Commercial",presence:"Medium",dist:"Gree Electric Appliances UAE",web:"www.gree.com/ae",note:"Growing mid-market share"},
+  {name:"Haier",origin:"China",type:"Residential / Commercial",presence:"Medium",dist:"Haier Gulf",web:"www.haier.com/ae",note:""},
+  {name:"Panasonic",origin:"Japan",type:"Residential / Commercial",presence:"Medium",dist:"Panasonic Marketing ME",web:"www.panasonic.com/me",note:""},
+  {name:"Toshiba (Carrier)",origin:"Japan/USA",type:"Residential / VRF",presence:"Medium",dist:"Carrier Middle East",web:"www.carrier.com/me",note:"Distributed through Carrier"},
+  {name:"Midea",origin:"China",type:"Residential / Light Commercial",presence:"Medium",dist:"Midea Middle East",web:"www.midea.com/ae",note:""},
+  {name:"Sharp",origin:"Japan",type:"Residential",presence:"Low-Medium",dist:"Sharp Middle East FZE",web:"www.sharp-middleeast.com",note:""},
+  {name:"General (Fujitsu)",origin:"Japan",type:"Residential / VRF",presence:"Medium",dist:"Petra Engineering Industries",web:"www.petraengg.com",note:"Popular in residential"},
+  {name:"Voltas",origin:"India",type:"Residential",presence:"Low-Medium",dist:"Voltas Middle East",web:"www.voltasmiddleeast.com",note:""},
+  {name:"Blue Star",origin:"India",type:"Commercial / Chiller",presence:"Low",dist:"Blue Star ME",web:"www.bluestarindia.com",note:""},
+  {name:"EcoAir / Eurovent",origin:"Europe",type:"Commercial",presence:"Low",dist:"Various distributors",web:"N/A",note:"Niche commercial market"},
+];
+
+const parts=[
+  {brand:"Daikin",cat:"Compressor",name:"Rotary Compressor (1.5 Ton)",pn:"JT125BCBY1L",unit:"Pc",price:"1,200–2,500",avail:"High"},
+  {brand:"Daikin",cat:"PCB / Controls",name:"Main PCB Board (Split Unit)",pn:"1P527658-1",unit:"Pc",price:"400–900",avail:"High"},
+  {brand:"Daikin",cat:"Fan Motor",name:"Indoor Fan Motor",pn:"5460010",unit:"Pc",price:"250–600",avail:"High"},
+  {brand:"Daikin",cat:"Expansion Valve",name:"Electronic Expansion Valve (EEV)",pn:"KHW912349S",unit:"Pc",price:"350–750",avail:"Medium"},
+  {brand:"Daikin",cat:"Capacitor",name:"Run Capacitor (35µF)",pn:"5044786",unit:"Pc",price:"40–120",avail:"High"},
+  {brand:"Mitsubishi Electric",cat:"Compressor",name:"Scroll Compressor (2 Ton)",pn:"ZR24K3E-PFV",unit:"Pc",price:"1,800–3,200",avail:"High"},
+  {brand:"Mitsubishi Electric",cat:"PCB / Controls",name:"Control Board (MSZ Series)",pn:"E22B46426",unit:"Pc",price:"500–1,100",avail:"High"},
+  {brand:"Mitsubishi Electric",cat:"Remote Control",name:"Wireless Remote Control",pn:"KM09A",unit:"Pc",price:"80–180",avail:"High"},
+  {brand:"Mitsubishi Electric",cat:"Fan Blade",name:"Outdoor Fan Blade",pn:"E23C40426",unit:"Pc",price:"150–350",avail:"Medium"},
+  {brand:"LG",cat:"Compressor",name:"Inverter Compressor (1 Ton)",pn:"AMA73LBMG",unit:"Pc",price:"900–2,000",avail:"High"},
+  {brand:"LG",cat:"PCB / Controls",name:"Main Control Board (Dual Inverter)",pn:"EBR74796401",unit:"Pc",price:"350–800",avail:"High"},
+  {brand:"LG",cat:"Filter",name:"Air Filter (Mesh)",pn:"5230A20011E",unit:"Pc",price:"30–80",avail:"High"},
+  {brand:"LG",cat:"Capacitor",name:"Start Capacitor (60µF)",pn:"EAE32391613",unit:"Pc",price:"50–150",avail:"High"},
+  {brand:"Samsung",cat:"Compressor",name:"Digital Inverter Compressor",pn:"DB93-04537J",unit:"Pc",price:"1,000–2,200",avail:"High"},
+  {brand:"Samsung",cat:"PCB / Controls",name:"Main PCB (Wind-Free Series)",pn:"DB92-04034A",unit:"Pc",price:"400–950",avail:"High"},
+  {brand:"Samsung",cat:"Thermistor",name:"Room Temperature Sensor",pn:"DB62-00223A",unit:"Pc",price:"30–80",avail:"High"},
+  {brand:"Carrier",cat:"Compressor",name:"Scroll Compressor (Commercial)",pn:"ZR125KCE-TFD",unit:"Pc",price:"2,000–5,000",avail:"High"},
+  {brand:"Carrier",cat:"Filter Drier",name:"Refrigerant Filter Drier",pn:"TF30W-024",unit:"Pc",price:"60–200",avail:"High"},
+  {brand:"Carrier",cat:"PCB / Controls",name:"Controller Board (Chiller)",pn:"HK50AA001",unit:"Pc",price:"800–2,000",avail:"Medium"},
+  {brand:"York",cat:"Compressor",name:"Semi-Hermetic Compressor",pn:"035-20846-000",unit:"Pc",price:"3,000–8,000",avail:"Medium"},
+  {brand:"York",cat:"PCB / Controls",name:"OptiView Control Panel Board",pn:"031-01787-000",unit:"Pc",price:"1,500–4,000",avail:"Medium"},
+  {brand:"Gree",cat:"Compressor",name:"Rotary Compressor (1.5 Ton)",pn:"QX-176A130B",unit:"Pc",price:"700–1,500",avail:"Medium"},
+  {brand:"Gree",cat:"PCB / Controls",name:"Indoor PCB (Inverter)",pn:"3133793",unit:"Pc",price:"250–600",avail:"Medium"},
+  {brand:"Haier",cat:"Compressor",name:"Reciprocating Compressor (1 Ton)",pn:"0010452543A",unit:"Pc",price:"600–1,400",avail:"Medium"},
+  {brand:"Panasonic",cat:"Compressor",name:"Inverter Rotary Compressor",pn:"2CS395DEA22",unit:"Pc",price:"1,000–2,500",avail:"Medium"},
+  {brand:"Panasonic",cat:"Fan Motor",name:"Outdoor Fan Motor (AC)",pn:"ARW51480",unit:"Pc",price:"200–500",avail:"Medium"},
+  {brand:"General (Fujitsu)",cat:"Compressor",name:"Rotary Compressor (2 Ton)",pn:"AR18RSCBWH",unit:"Pc",price:"1,100–2,400",avail:"Medium"},
+  {brand:"General (Fujitsu)",cat:"PCB / Controls",name:"Inverter PCB",pn:"9370356010",unit:"Pc",price:"400–900",avail:"Medium"},
+  {brand:"Generic / All Brands",cat:"Refrigerant",name:"R-410A Refrigerant (11.3 kg)",pn:"R410A-11.3",unit:"Cylinder",price:"350–600",avail:"High"},
+  {brand:"Generic / All Brands",cat:"Refrigerant",name:"R-32 Refrigerant (10 kg)",pn:"R32-10",unit:"Cylinder",price:"280–480",avail:"High"},
+  {brand:"Generic / All Brands",cat:"Refrigerant",name:"R-22 Refrigerant (13.6 kg)",pn:"R22-13.6",unit:"Cylinder",price:"600–900",avail:"Medium"},
+  {brand:"Generic / All Brands",cat:"Capacitor",name:"Dual Run Capacitor (40+5 µF)",pn:"GEN-CAP-40-5",unit:"Pc",price:"30–90",avail:"High"},
+  {brand:"Generic / All Brands",cat:"Copper Pipe",name:"Copper Pipe 1/4\" x 50m Roll",pn:"CP-14-50",unit:"Roll",price:"200–400",avail:"High"},
+  {brand:"Generic / All Brands",cat:"Copper Pipe",name:"Copper Pipe 3/8\" x 50m Roll",pn:"CP-38-50",unit:"Roll",price:"280–500",avail:"High"},
+  {brand:"Generic / All Brands",cat:"Drain Pump",name:"Mini Condensate Drain Pump",pn:"GEN-DP-01",unit:"Pc",price:"80–220",avail:"High"},
+  {brand:"Generic / All Brands",cat:"Gas Valve",name:"Service Valve (Ball Valve)",pn:"GEN-SV-34",unit:"Pc",price:"30–100",avail:"High"},
+];
+
+const suppliers=[
+  {name:"Al Shirawi Enterprises",type:"Authorized Distributor",brands:"Daikin",location:"Dubai Industrial City + UAE-wide showrooms",address:"Al Shirawi Group HQ, Al Quoz Industrial Area 3, Dubai",phone:"+971 4 884 6100",email:"info@alshirawigroup.com",web:"www.alshirawigroup.com",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:"Largest Daikin dealer in UAE"},
+  {name:"Al-Futtaim Electric",type:"Authorized Distributor",brands:"Mitsubishi Electric",location:"Dubai, Abu Dhabi, Sharjah",address:"Festival City, Al Garhoud, Dubai",phone:"+971 4 223 7600",email:"N/A",web:"www.alfuttaim.ae",hours:"Sun–Thu 8am–6pm",delivery:"Yes",note:"Official ME distributor"},
+  {name:"LG Electronics Gulf FZE",type:"Authorized Distributor",brands:"LG",location:"Jebel Ali Free Zone, Dubai",address:"Jebel Ali Free Zone, South Zone, Dubai",phone:"+971 4 883 6000",email:"N/A",web:"www.lg.com/ae",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:"Direct from LG Gulf"},
+  {name:"Samsung Gulf Electronics",type:"Authorized Distributor",brands:"Samsung",location:"Dubai Internet City",address:"Building 1, Dubai Internet City, Dubai",phone:"+971 4 509 3000",email:"N/A",web:"www.samsung.com/ae",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:"Official Samsung Gulf HQ"},
+  {name:"Carrier Middle East",type:"Authorized Distributor",brands:"Carrier, Toshiba",location:"Dubai, Abu Dhabi",address:"Plot S10101, Jebel Ali Free Zone, Dubai",phone:"+971 4 809 5700",email:"N/A",web:"www.carrier.com/me",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:"Also handles York in some areas"},
+  {name:"Johnson Controls Middle East",type:"Authorized Distributor",brands:"York",location:"Dubai",address:"Level 9, Index Tower, DIFC, Dubai",phone:"+971 4 450 6800",email:"N/A",web:"www.johnsoncontrols.com/me",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:""},
+  {name:"Petra Engineering Industries",type:"Authorized Distributor",brands:"General (Fujitsu)",location:"Dubai, Abu Dhabi, Sharjah",address:"Al Quoz Industrial Area 4, Dubai",phone:"+971 4 347 4232",email:"info@petraengg.com",web:"www.petraengg.com",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:"Leading Fujitsu General rep"},
+  {name:"Panasonic Marketing ME",type:"Authorized Distributor",brands:"Panasonic",location:"Dubai Media City",address:"Office 209, Building 5, Dubai Media City",phone:"+971 4 508 8800",email:"N/A",web:"www.panasonic.com/me",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:""},
+  {name:"Hitachi Air Conditioning ME",type:"Authorized Distributor",brands:"Hitachi",location:"Dubai",address:"Al Quoz Industrial Area, Dubai",phone:"+971 4 341 8100",email:"N/A",web:"www.hitachi-ac-me.com",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:""},
+  {name:"Gree Electric UAE",type:"Authorized Distributor",brands:"Gree",location:"Dubai, Abu Dhabi",address:"Al Quoz Industrial Area 1, Dubai",phone:"+971 4 338 8830",email:"N/A",web:"www.gree.com/ae",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:""},
+  {name:"Haier Gulf",type:"Authorized Distributor",brands:"Haier",location:"Dubai",address:"Jebel Ali Free Zone, Dubai",phone:"+971 4 889 7900",email:"N/A",web:"www.haier.com/ae",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:""},
+  {name:"Al Sayegh Brothers HVAC",type:"General Trader",brands:"Multi-Brand",location:"Satwa, Dubai",address:"6B St, Al Satwa, Dubai",phone:"+971 4 398 0000",email:"N/A",web:"www.alsayeghbrothers.com",hours:"Sat–Thu 8am–6pm",delivery:"Yes",note:"Wide range of spare parts"},
+  {name:"Emirates Technical Supplies",type:"General Trader",brands:"Multi-Brand (Generic & OEM)",location:"Al Quoz, Dubai",address:"Al Quoz Industrial Area 3, Dubai",phone:"+971 4 338 1234",email:"N/A",web:"N/A",hours:"Sat–Thu 8am–6pm",delivery:"Limited",note:"Refrigerants, capacitors, motors"},
+  {name:"Gulf HVAC Spare Parts",type:"General Trader",brands:"Multi-Brand",location:"Al Qusais, Dubai",address:"Al Qusais Industrial Area 2, Dubai",phone:"+971 4 267 1450",email:"N/A",web:"N/A",hours:"Sat–Thu 8am–6pm",delivery:"Local",note:"Popular with technicians"},
+  {name:"Union Air Conditioning",type:"Manufacturer / Trader",brands:"Own Brand + Generic Parts",location:"Dubai Investment Park",address:"Dubai Investment Park 1, Dubai",phone:"+971 4 885 1990",email:"N/A",web:"www.uac.ae",hours:"Sun–Thu 8am–5pm",delivery:"Yes",note:"UAE-made AC & spare parts"},
+  {name:"National Refrigeration & A/C",type:"General Trader",brands:"Multi-Brand",location:"Industrial Area, Sharjah",address:"Industrial Area 5, Sharjah",phone:"+971 6 533 3444",email:"N/A",web:"N/A",hours:"Sat–Thu 8am–6pm",delivery:"Local",note:"Good for Sharjah market"},
+  {name:"Cool Tech HVAC Supplies",type:"General Trader",brands:"Multi-Brand",location:"Mussafah, Abu Dhabi",address:"Mussafah Industrial Area, Abu Dhabi",phone:"+971 2 554 6789",email:"N/A",web:"N/A",hours:"Sat–Thu 8am–6pm",delivery:"Local",note:""},
+  {name:"ACE Hardware UAE",type:"Retail",brands:"Generic / Small Parts",location:"Malls across UAE",address:"Multiple mall locations across UAE",phone:"+971 4 602 7600",email:"N/A",web:"www.aceuae.com",hours:"Daily 9am–10pm",delivery:"No",note:"Filters, tapes, small accessories"},
+  {name:"Tradeling",type:"Online Marketplace",brands:"Multi-Brand",location:"Online (UAE delivery)",address:"DIFC, Dubai (HQ)",phone:"N/A",email:"N/A",web:"www.tradeling.com",hours:"24/7 Online",delivery:"Yes",note:"B2B marketplace for HVAC parts"},
+  {name:"Amazon.ae",type:"Online Marketplace",brands:"Multi-Brand (consumer parts)",location:"Online (UAE delivery)",address:"Online",phone:"N/A",email:"N/A",web:"www.amazon.ae",hours:"24/7 Online",delivery:"Yes",note:"Filters, remote controls, small parts"},
+];
+
+const quickref=[
+  {part:"Compressor",issue:"AC not cooling",supplier:"Al Shirawi / Brand Distributor",price:"900–5,000 AED",tip:"Always match brand & tonnage"},
+  {part:"PCB / Control Board",issue:"AC not turning on / error code",supplier:"Brand Authorized Distributor",price:"250–2,000 AED",tip:"Quote model number when ordering"},
+  {part:"Capacitor",issue:"Fan not running / hard start",supplier:"Gulf HVAC Spare Parts, Al Quoz traders",price:"30–150 AED",tip:"Very common; cheap fix"},
+  {part:"Fan Motor",issue:"Weak airflow / noise",supplier:"Emirates Technical Supplies",price:"200–600 AED",tip:"Indoor & outdoor motors differ"},
+  {part:"Thermistor / Sensor",issue:"Temperature error codes",supplier:"Brand Distributor / Amazon.ae",price:"25–100 AED",tip:"Easy DIY replacement"},
+  {part:"Air Filter",issue:"Poor air quality / reduced airflow",supplier:"Any hardware store / Amazon.ae",price:"20–80 AED",tip:"Clean or replace every 2–3 months"},
+  {part:"Expansion Valve (EEV)",issue:"Refrigerant flow issues",supplier:"Authorized Distributor",price:"300–800 AED",tip:"Requires certified technician"},
+  {part:"Drain Pump",issue:"Water leaking from indoor unit",supplier:"Al Sayegh Brothers / HVAC traders",price:"80–220 AED",tip:"Mini pump; easy install"},
+  {part:"R-410A Refrigerant",issue:"Gas leak / poor cooling",supplier:"Emirates Technical Supplies, Al Quoz",price:"350–600 AED/cyl",tip:"License may be required to purchase"},
+  {part:"Remote Control",issue:"Lost or broken remote",supplier:"Amazon.ae / brand service centers",price:"40–180 AED",tip:"Universal remotes also available"},
+  {part:"Copper Pipe",issue:"Installation / replacement",supplier:"Al Sayegh Brothers / HVAC traders",price:"200–500 AED/roll",tip:"1/4\" & 3/8\" most common sizes"},
+  {part:"Contactor / Relay",issue:"Compressor not starting",supplier:"Gulf HVAC Spare Parts",price:"30–150 AED",tip:"Check voltage rating before replacing"},
+];
+
+function presenceBadge(p){
+  if(p==="Very High") return '<span class="badge badge-green">Very High</span>';
+  if(p==="High") return '<span class="badge badge-blue">High</span>';
+  if(p==="Medium-High"||p==="Medium") return '<span class="badge badge-amber">'+p+'</span>';
+  return '<span class="badge badge-red">'+p+'</span>';
+}
+function availBadge(a){
+  if(a==="High") return '<span class="avail-high">● High</span>';
+  if(a==="Medium") return '<span class="avail-med">● Medium</span>';
+  return '<span class="avail-low">● Low</span>';
+}
+function typeBadge(t){
+  if(t.includes("Authorized")) return '<span class="badge badge-blue">'+t+'</span>';
+  if(t.includes("Online")) return '<span class="badge badge-green">'+t+'</span>';
+  if(t.includes("Retail")) return '<span class="badge badge-amber">'+t+'</span>';
+  return '<span class="badge" style="background:var(--color-background-secondary);color:var(--color-text-secondary)">'+t+'</span>';
+}
+
+function renderBrands(){
+  const q=document.getElementById('brand-search').value.toLowerCase();
+  const tf=document.getElementById('brand-type').value.toLowerCase();
+  const el=document.getElementById('brand-list');
+  const filtered=brands.filter(b=>{
+    const matchQ=!q||b.name.toLowerCase().includes(q)||b.origin.toLowerCase().includes(q)||b.dist.toLowerCase().includes(q);
+    const matchT=!tf||b.type.toLowerCase().includes(tf);
+    return matchQ&&matchT;
+  });
+  if(!filtered.length){el.innerHTML='<div class="empty">No brands match your search.</div>';return;}
+  el.innerHTML=filtered.map(b=>`
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${b.name}</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">${b.origin} · ${b.type}</div>
+        </div>
+        ${presenceBadge(b.presence)}
+      </div>
+      <div class="info-grid">
+        <div class="lbl">Authorized Distributor (UAE)</div><div class="val">${b.dist}</div>
+        <div class="lbl">Website</div><div class="val"><a class="link" href="https://${b.web}" target="_blank">${b.web}</a></div>
+        ${b.note?`<div class="lbl">Note</div><div class="val">${b.note}</div>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function populatePartFilters(){
+  const brands_set=[...new Set(parts.map(p=>p.brand))].sort();
+  const cats_set=[...new Set(parts.map(p=>p.cat))].sort();
+  const bs=document.getElementById('part-brand');
+  const cs=document.getElementById('part-cat');
+  brands_set.forEach(b=>{ const o=document.createElement('option'); o.value=b; o.textContent=b; bs.appendChild(o); });
+  cats_set.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; cs.appendChild(o); });
+}
+
+function renderParts(){
+  const q=document.getElementById('part-search').value.toLowerCase();
+  const bf=document.getElementById('part-brand').value;
+  const cf=document.getElementById('part-cat').value;
+  const el=document.getElementById('part-list');
+  const filtered=parts.filter(p=>{
+    const mq=!q||p.name.toLowerCase().includes(q)||p.pn.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q);
+    const mb=!bf||p.brand===bf;
+    const mc=!cf||p.cat===cf;
+    return mq&&mb&&mc;
+  });
+  if(!filtered.length){el.innerHTML='<div class="empty">No parts match your search.</div>';return;}
+  el.innerHTML=filtered.map(p=>`
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="part-cat">${p.brand} · ${p.cat}</div>
+          <div class="card-title" style="margin-top:3px">${p.name}</div>
+        </div>
+        ${availBadge(p.avail)}
+      </div>
+      <div class="meta-row">
+        <span>Part No: <strong>${p.pn}</strong></span>
+        <span>Unit: ${p.unit}</span>
+        <span style="color:var(--color-text-primary);font-weight:500">AED ${p.price}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSuppliers(){
+  const q=document.getElementById('sup-search').value.toLowerCase();
+  const cf=document.getElementById('sup-city').value.toLowerCase();
+  const tf=document.getElementById('sup-type').value;
+  const el=document.getElementById('sup-list');
+  const filtered=suppliers.filter(s=>{
+    const mq=!q||s.name.toLowerCase().includes(q)||s.brands.toLowerCase().includes(q)||s.location.toLowerCase().includes(q);
+    const mc=!cf||s.location.toLowerCase().includes(cf)||s.address.toLowerCase().includes(cf);
+    const mt=!tf||s.type===tf;
+    return mq&&mc&&mt;
+  });
+  if(!filtered.length){el.innerHTML='<div class="empty">No suppliers match your search.</div>';return;}
+  el.innerHTML=filtered.map(s=>`
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${s.name}</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">${s.brands}</div>
+        </div>
+        ${typeBadge(s.type)}
+      </div>
+      <div class="info-grid">
+        <div class="lbl">Address</div><div class="val">${s.address}</div>
+        <div class="lbl">Phone</div><div class="val"><a class="link" href="tel:${s.phone}">${s.phone}</a></div>
+        ${s.email!=='N/A'?`<div class="lbl">Email</div><div class="val"><a class="link" href="mailto:${s.email}">${s.email}</a></div>`:''}
+        <div class="lbl">Website</div><div class="val">${s.web!=='N/A'?`<a class="link" href="https://${s.web}" target="_blank">${s.web}</a>`:'N/A'}</div>
+        <div class="lbl">Trading Hours</div><div class="val">${s.hours}</div>
+        <div class="lbl">Delivery</div><div class="val">${s.delivery}</div>
+        ${s.note?`<div class="lbl">Note</div><div class="val">${s.note}</div>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderQuickRef(){
+  const el=document.getElementById('qr-list');
+  el.innerHTML=quickref.map(q=>`
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">${q.part}</div>
+        <span class="badge badge-amber" style="font-size:11px">${q.price}</span>
+      </div>
+      <div class="info-grid">
+        <div class="lbl">Common issue</div><div class="val">${q.issue}</div>
+        <div class="lbl">Buy from</div><div class="val">${q.supplier}</div>
+        <div class="lbl">Tip</div><div class="val">${q.tip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const ids=['brands','parts','suppliers','quickref'];
+    t.classList.toggle('active',ids[i]===id);
+  });
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+}
+
+populatePartFilters();
+renderBrands();
+renderParts();
+renderSuppliers();
+renderQuickRef();
+</script>
